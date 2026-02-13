@@ -1,0 +1,12 @@
+{
+  "change_request_number": "CHG0030006",
+  "created_at": "2026-02-13T21:18:50Z",
+  "details": {
+    "repo_name": "testrepo",
+    "branch_name": "devinst",
+    "review_approval": "1",
+    "artifact_build_number": "v1.0.1",
+    "environment_name": "dev",
+    "justification": "Demo"
+  }
+}
