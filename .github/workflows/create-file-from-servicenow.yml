@@ -1,0 +1,86 @@
+name: Create File from ServiceNow
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_name:
+        description: 'Repository Name'
+        required: true
+        type: string
+      branch_name:
+        description: 'Branch Name'
+        required: true
+        type: string
+      review_approval:
+        description: 'Review Approval Status'
+        required: true
+        type: string
+      artifact_build_number:
+        description: 'Artifact Build Number'
+        required: true
+        type: string
+      environment_name:
+        description: 'Environment Name'
+        required: true
+        type: string
+      justification:
+        description: 'Justification'
+        required: true
+        type: string
+      change_request_number:
+        description: 'Change Request Number'
+        required: false
+        type: string
+
+jobs:
+  create-file:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Create Change Request File
+        run: |
+          # Create directory if it doesn't exist
+          mkdir -p change-requests
+          
+          # Generate timestamp
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          FILE_TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+          
+          # Create filename
+          FILENAME="change-requests/${{ github.event.inputs.change_request_number }}_${FILE_TIMESTAMP}.json"
+          
+          # Create the file with all details
+          cat > "$FILENAME" << 'EOF'
+          {
+            "change_request_number": "${{ github.event.inputs.change_request_number }}",
+            "created_at": "TIMESTAMP_PLACEHOLDER",
+            "details": {
+              "repo_name": "${{ github.event.inputs.repo_name }}",
+              "branch_name": "${{ github.event.inputs.branch_name }}",
+              "review_approval": "${{ github.event.inputs.review_approval }}",
+              "artifact_build_number": "${{ github.event.inputs.artifact_build_number }}",
+              "environment_name": "${{ github.event.inputs.environment_name }}",
+              "justification": "${{ github.event.inputs.justification }}"
+            }
+          }
+          EOF
+          
+          # Replace timestamp placeholder
+          sed -i "s/TIMESTAMP_PLACEHOLDER/${TIMESTAMP}/" "$FILENAME"
+          
+          echo "✅ Created file: $FILENAME"
+          echo "📄 File contents:"
+          cat "$FILENAME"
+
+      - name: Commit and Push to Main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add change-requests/
+          git commit -m "Add change request file: ${{ github.event.inputs.change_request_number }}"
+          git push origin main
